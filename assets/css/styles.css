@@ -617,9 +617,32 @@ svg {
 }
 
 @media (max-width: 48rem) {
+  .qr-showcase__layout {
+    gap: 2rem;
+  }
+
+  .qr-showcase--compact .qr-showcase__layout::after {
+    block-size: 25rem;
+  }
+
   .qr-showcase--compact .qr-stage {
     inline-size: 100%;
-    min-block-size: calc(100svh - 1.5rem);
+    /* Keep the stage steady as the browser bars expand and collapse. */
+    min-block-size: clamp(28rem, 175vw, 44rem);
+  }
+
+  .qr-showcase--compact .qr-tag-card {
+    inline-size: min(100%, clamp(13rem, 62vw, 16.5rem));
+  }
+}
+
+@media (max-width: 48rem) and (max-height: 26rem) {
+  .qr-showcase--compact .qr-stage {
+    min-block-size: 0;
+  }
+
+  .qr-showcase--compact .qr-tag-card {
+    inline-size: min(100%, 11rem);
   }
 }
 

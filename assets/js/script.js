@@ -150,20 +150,24 @@ function setupQRShowcase() {
 
   function measure() {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    showcase.classList.remove("qr-showcase--compact");
+    const mobile = mobileLayout.matches;
+    if (!mobile) showcase.classList.remove("qr-showcase--compact");
     const gap = parseFloat(getComputedStyle(layout).rowGap);
     const stageOffset = header.getBoundingClientRect().height + gap;
     scrub = Boolean(fieldContext) && !reducedMotion.matches;
     const compact = scrub && (
-      mobileLayout.matches || stageOffset + stage.offsetHeight > window.innerHeight - 3 * rem
+      mobile || stageOffset + stage.offsetHeight > window.innerHeight - 3 * rem
     );
     showcase.classList.toggle("qr-showcase--scrub", scrub && !compact);
     showcase.classList.toggle("qr-showcase--compact", compact);
 
     if (scrub) {
       if (compact) {
-        const freeSpace = window.innerHeight - stage.offsetHeight;
-        const pinStart = Math.min(freeSpace / 2, freeSpace - 0.75 * rem);
+        let pinStart = 0.75 * rem;
+        if (!mobile) {
+          const freeSpace = window.innerHeight - stage.offsetHeight;
+          pinStart = Math.min(freeSpace / 2, freeSpace - pinStart);
+        }
         stage.style.setProperty("--qr-pin-start", `${pinStart}px`);
         progressRoot = layout;
         startInset = pinStart - stageOffset;
