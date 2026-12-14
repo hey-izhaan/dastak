@@ -19,7 +19,7 @@ dastak/
 │   ├── images/                 # Product, lifestyle, and device mockup imagery
 │   └── js/                     # Scroll-scrubbed QR & 3D WebGL lanyard logic
 ├── AGENTS.md                   # Engineering & design rules
-├── PROJECT.md                  # MVP brief & TextBee SMS gateway blueprint
+├── PROJECT.md                  # MVP brief & SMS-Gate SMS gateway blueprint
 └── README.md
 ```
 

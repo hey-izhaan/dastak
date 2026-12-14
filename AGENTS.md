@@ -31,7 +31,7 @@
   ```html
   <meta name="robots" content="noindex, nofollow">
   ```
-- **No Committed Secrets**: Never commit real TextBee `API_KEY`s, `DEVICE_ID`s, Make.com private webhook URLs, or personal teammate phone numbers (`+92...`) into Git-tracked files. Use placeholders (`YOUR_MAKE_WEBHOOK_URL`, `YOUR_DEVICE_ID`, `+923XXXXXXXXX`) in tracked templates.
+- **No Committed Secrets**: Never commit real SMS-Gate credentials (`SMSGATE_USERNAME`, `SMSGATE_PASSWORD`, `SMSGATE_DEVICE_ID`), private webhook URLs, or personal teammate phone numbers (`+92...`) into Git-tracked files. Use placeholders (`YOUR_SMSGATE_USERNAME`, `YOUR_SMSGATE_DEVICE_ID`, `+923XXXXXXXXX`) in tracked templates.
 
 ---
 

@@ -40,22 +40,22 @@ Each page includes:
    - **Finder's Name**
    - **Where did you find it?** (text input)
    - **Finder's Phone / WhatsApp**
-3. **SMS Backend Trigger**: Submits via `fetch()` to a Make.com webhook connected to **TextBee**, plus an optional secondary `wa.me` fallback button.
+3. **SMS Backend Trigger**: Submits via `fetch()` to the Cloudflare Worker relay connected to **SMS-Gate** (`api.sms-gate.app`), plus an optional secondary `wa.me` fallback button.
 
-### C. TextBee Local Pakistani SIM SMS Gateway
-TextBee turns a dedicated Android phone with an active Pakistani SIM (Jazz, Zong, Ufone, or Telenor + Rs. 20–50 SMS bundle) into a private SMS gateway:
-1. **Phone Setup**: Install TextBee Android APK (`textbee.dev`), grant SMS permissions, disable battery optimization, and link via QR code to get `DEVICE_ID` and `API_KEY`.
-2. **Make.com Scenario**: `Webhooks (Custom Webhook)` → `HTTP (Make a Request)`:
-   - **Method**: `POST`
-   - **URL**: `https://api.textbee.dev/api/v1/gateway/devices/YOUR_DEVICE_ID/send-sms`
-   - **Headers**: `x-api-key: YOUR_API_KEY`, `Content-Type: application/json`
-   - **Body (JSON)**:
+### C. SMS-Gate Local Pakistani SIM SMS Gateway
+SMS-Gate (Android SMS Gateway — Cloud Server + mobile app) turns a dedicated Android phone with an active Pakistani SIM (Jazz, Zong, Ufone, or Telenor + Rs. 20–50 SMS bundle) into a private SMS gateway:
+1. **Phone Setup**: Install SMS Gateway for Android (`sms-gate.app`), grant SMS permissions, disable battery optimization, and enable **Cloud server** (`api.sms-gate.app:443`) to get `USERNAME`, `PASSWORD`, and `DEVICE_ID`.
+2. **Cloudflare Worker Relay (`worker/index.js`)**:
+   - **Outbound (`POST /api/send`)**: Calls `POST https://api.sms-gate.app/3rdparty/v1/messages` with HTTP Basic Auth (`SMSGATE_USERNAME` / `SMSGATE_PASSWORD`) and JSON body:
      ```json
      {
-       "recipients": ["+923XXXXXXXXX"],
-       "message": "DASTAK ALERT ({{tag}}): Someone found your item! Location: {{location}} | Finder: {{finder}} ({{phone}})"
+       "textMessage": { "text": "DASTAK ALERT: Someone found your item! Location: ..." },
+       "phoneNumbers": ["+923XXXXXXXXX"],
+       "simNumber": 1,
+       "deviceId": "YOUR_SMSGATE_DEVICE_ID"
      }
      ```
+   - **Inbound (`POST /api/webhook`)**: Receives `sms:received` webhook events from SMS-Gate Cloud Server and stores owner replies in Cloudflare KV (`SESSIONS`).
 3. **Demo Watch-Outs**: Keep the dedicated Dastak Android phone awake, charged, and connected to mobile data/Wi-Fi during the live class demo.
 
 ---
@@ -75,4 +75,4 @@ TextBee turns a dedicated Android phone with an active Pakistani SIM (Jazz, Zong
 - **Member 4 (STP & Consumer Behavior Lead)**: 8-step Segmentation, Differentiated Targeting, Positioning statement, buyer personas.
 - **Member 5 (4Ps, Budget & Event Calendar Lead)**: Product, Price (Rs. 1,199 justification), Place, Promotion, Launch Budget, Event Calendar (14th August, 11.11, Valentine's Day).
 
-**Timeline**: Days 1–2 (Logo, 3–6 QR tags, web pages) → Days 3–4 (30s campus skit + product photos) → Days 5–7 (Video edit, social posts, 10–15 page report) → Day 8 (Presentation rehearsal + live TextBee SMS scan test).
+**Timeline**: Days 1–2 (Logo, 3–6 QR tags, web pages) → Days 3–4 (30s campus skit + product photos) → Days 5–7 (Video edit, social posts, 10–15 page report) → Day 8 (Presentation rehearsal + live SMS-Gate scan test).

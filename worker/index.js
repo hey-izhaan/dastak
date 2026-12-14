@@ -1,4 +1,5 @@
 const SESSION_TTL = 60 * 60 * 24; // 24 hours
+const SMSGATE_API_URL = "https://api.sms-gate.app/3rdparty/v1/messages";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -27,7 +28,11 @@ function makeId() {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function verifySignature(rawBody, signatureHeader, secret) {
+/**
+ * Verifies SMS-Gate HMAC-SHA256 webhook signature when SMSGATE_WEBHOOK_SECRET is configured.
+ * SMS-Gate signs `rawBody + X-Timestamp` and sends the hex digest in `X-Signature`.
+ */
+async function verifySignature(rawBody, signatureHeader, timestampHeader, secret) {
   if (!secret) return true;
   if (!signatureHeader) return false;
   const enc = new TextEncoder();
@@ -38,7 +43,8 @@ async function verifySignature(rawBody, signatureHeader, secret) {
     false,
     ["sign"]
   );
-  const sigBuf = await crypto.subtle.sign("HMAC", key, enc.encode(rawBody));
+  const message = `${rawBody}${timestampHeader || ""}`;
+  const sigBuf = await crypto.subtle.sign("HMAC", key, enc.encode(message));
   const hex = Array.from(new Uint8Array(sigBuf), (b) =>
     b.toString(16).padStart(2, "0")
   ).join("");
@@ -46,70 +52,8 @@ async function verifySignature(rawBody, signatureHeader, secret) {
   return hex === cleanHeader;
 }
 
-async function getActiveDeviceId(env) {
-  if (env.TEXTBEE_DEVICE_ID) return env.TEXTBEE_DEVICE_ID;
-  const cached = await env.SESSIONS.get("meta:device_id");
-  if (cached) return cached;
-
-  const res = await fetch("https://api.textbee.dev/api/v1/gateway/devices", {
-    headers: { "x-api-key": env.TEXTBEE_API_KEY },
-  });
-  if (!res.ok) return "";
-  const data = await res.json();
-  const devices = Array.isArray(data.data) ? data.data : [];
-  const active = devices.find((d) => d.enabled && d.isDefault) || devices.find((d) => d.enabled) || devices[0];
-  if (active && active._id) {
-    await env.SESSIONS.put("meta:device_id", active._id, { expirationTtl: 3600 });
-    return active._id;
-  }
-  return "";
-}
-
-async function syncReceivedSmsFromTextBee(thread, env) {
-  const deviceId = await getActiveDeviceId(env);
-  if (!deviceId) return thread;
-
-  const res = await fetch(
-    `https://api.textbee.dev/api/v1/gateway/devices/${deviceId}/get-received-sms`,
-    { headers: { "x-api-key": env.TEXTBEE_API_KEY } }
-  );
-  if (!res.ok) return thread;
-
-  const payload = await res.json();
-  const list = Array.isArray(payload.data) ? payload.data : [];
-  const firstAt = thread.startedAt || (thread.messages[0] && thread.messages[0].at) || "";
-  const startMs = firstAt ? new Date(firstAt).getTime() - 5000 : 0;
-  const existingIds = new Set(thread.messages.map((m) => m.id));
-  let changed = false;
-
-  for (const sms of list) {
-    if (!sms || !sms._id || existingIds.has(sms._id)) continue;
-    const sender = normalizePkPhone(sms.sender);
-    if (sender !== thread.ownerPhone) continue;
-    const text = String(sms.message || "").trim();
-    if (!text || text.startsWith("DASTAK")) continue;
-
-    const receivedMs = sms.receivedAt ? new Date(sms.receivedAt).getTime() : 0;
-    if (startMs && receivedMs && receivedMs < startMs) continue;
-
-    thread.messages.push({
-      id: sms._id,
-      from: "owner",
-      text,
-      at: sms.receivedAt || new Date().toISOString(),
-    });
-    existingIds.add(sms._id);
-    changed = true;
-  }
-
-  if (changed) {
-    thread.messages.sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
-    await env.SESSIONS.put(`session:${thread.sessionId}`, JSON.stringify(thread), {
-      expirationTtl: SESSION_TTL,
-    });
-  }
-
-  return thread;
+function makeBasicAuth(username, password) {
+  return `Basic ${btoa(`${username || ""}:${password || ""}`)}`;
 }
 
 export default {
@@ -121,7 +65,7 @@ export default {
     }
 
     if (request.method === "GET" && url.pathname === "/health") {
-      return json({ ok: true, service: "dastak-sms-relay" });
+      return json({ ok: true, service: "dastak-sms-relay", gateway: "sms-gate" });
     }
 
     if (request.method === "POST" && url.pathname === "/api/send") {
@@ -157,17 +101,26 @@ export default {
         return json({ ok: false, error: "Message or location is required" }, 400);
       }
 
-      const smsRes = await fetch("https://api.textbee.dev/api/v1/gateway/send-sms", {
+      if (!env.SMSGATE_USERNAME || !env.SMSGATE_PASSWORD) {
+        return json({ ok: false, error: "SMS gateway credentials not configured" }, 500);
+      }
+
+      const smsBody = {
+        textMessage: { text: smsText },
+        phoneNumbers: [ownerPhone],
+        simNumber: 1,
+      };
+      if (env.SMSGATE_DEVICE_ID) {
+        smsBody.deviceId = env.SMSGATE_DEVICE_ID;
+      }
+
+      const smsRes = await fetch(SMSGATE_API_URL, {
         method: "POST",
         headers: {
-          "x-api-key": env.TEXTBEE_API_KEY,
+          Authorization: makeBasicAuth(env.SMSGATE_USERNAME, env.SMSGATE_PASSWORD),
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          recipients: [ownerPhone],
-          message: smsText,
-          simSlotIndex: 0,
-        }),
+        body: JSON.stringify(smsBody),
       });
 
       if (!smsRes.ok) {
@@ -211,25 +164,27 @@ export default {
 
     if (request.method === "POST" && url.pathname === "/api/webhook") {
       const rawBody = await request.text();
-      const sig = request.headers.get("X-Textbee-Signature") || "";
-      const valid = await verifySignature(rawBody, sig, env.TEXTBEE_WEBHOOK_SECRET);
+      const sig = request.headers.get("X-Signature") || "";
+      const ts = request.headers.get("X-Timestamp") || "";
+      const valid = await verifySignature(rawBody, sig, ts, env.SMSGATE_WEBHOOK_SECRET);
       if (!valid) {
         return json({ ok: false, error: "Invalid signature" }, 401);
       }
 
-      let payload;
+      let body;
       try {
-        payload = JSON.parse(rawBody);
+        body = JSON.parse(rawBody);
       } catch {
         return json({ ok: false, error: "Invalid JSON" }, 400);
       }
 
-      if (payload.webhookEvent && payload.webhookEvent !== "MESSAGE_RECEIVED") {
-        return json({ ok: true, ignored: payload.webhookEvent });
+      if (body.event && body.event !== "sms:received") {
+        return json({ ok: true, ignored: body.event });
       }
 
-      const senderPhone = normalizePkPhone(payload.sender);
-      const replyText = String(payload.message || "").trim();
+      const smsPayload = body.payload || body;
+      const senderPhone = normalizePkPhone(smsPayload.sender);
+      const replyText = String(smsPayload.message || "").trim();
       if (!senderPhone || !replyText || replyText.startsWith("DASTAK")) {
         return json({ ok: false, error: "Missing sender or message" }, 400);
       }
@@ -244,13 +199,13 @@ export default {
         return json({ ok: true, status: "session_expired" });
       }
 
-      const msgId = payload.smsId || makeId();
+      const msgId = smsPayload.messageId || body.id || makeId();
       if (!thread.messages.some((m) => m.id === msgId)) {
         thread.messages.push({
           id: msgId,
           from: "owner",
           text: replyText,
-          at: payload.receivedAt || new Date().toISOString(),
+          at: smsPayload.receivedAt || new Date().toISOString(),
         });
         thread.messages.sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
 
@@ -267,11 +222,10 @@ export default {
       if (!sessionId) {
         return json({ ok: false, error: "Missing sessionId" }, 400);
       }
-      let thread = await env.SESSIONS.get(`session:${sessionId}`, { type: "json" });
+      const thread = await env.SESSIONS.get(`session:${sessionId}`, { type: "json" });
       if (!thread) {
         return json({ ok: true, messages: [] });
       }
-      thread = await syncReceivedSmsFromTextBee(thread, env);
       return json({
         ok: true,
         messages: thread.messages || [],
