@@ -28,6 +28,53 @@ function makeId() {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+function b64UrlEncode(input) {
+  const bytes = typeof input === "string" ? new TextEncoder().encode(input) : new Uint8Array(input);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/**
+ * Sends a zero-payload VAPID-signed Web Push wake-up to a closed/backgrounded finder browser.
+ */
+async function sendWebPush(sub, env) {
+  if (!sub || !sub.endpoint || !env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_JWK) return;
+  const endpointUrl = new URL(sub.endpoint);
+  const aud = `${endpointUrl.protocol}//${endpointUrl.host}`;
+  const exp = Math.floor(Date.now() / 1000) + 12 * 3600;
+
+  const header = b64UrlEncode(JSON.stringify({ typ: "JWT", alg: "ES256" }));
+  const claims = b64UrlEncode(
+    JSON.stringify({ aud, exp, sub: "mailto:support@dastak.pages.dev" })
+  );
+  const unsigned = `${header}.${claims}`;
+
+  const key = await crypto.subtle.importKey(
+    "jwk",
+    JSON.parse(env.VAPID_PRIVATE_JWK),
+    { name: "ECDSA", namedCurve: "P-256" },
+    false,
+    ["sign"]
+  );
+  const sig = await crypto.subtle.sign(
+    { name: "ECDSA", hash: "SHA-256" },
+    key,
+    new TextEncoder().encode(unsigned)
+  );
+  const jwt = `${unsigned}.${b64UrlEncode(sig)}`;
+
+  await fetch(sub.endpoint, {
+    method: "POST",
+    headers: {
+      Authorization: `vapid t=${jwt}, k=${env.VAPID_PUBLIC_KEY}`,
+      TTL: "86400",
+      Urgency: "high",
+      "Content-Length": "0",
+    },
+  });
+}
+
 /**
  * Verifies SMS-Gate HMAC-SHA256 webhook signature when SMSGATE_WEBHOOK_SECRET is configured.
  * SMS-Gate signs `rawBody + X-Timestamp` and sends the hex digest in `X-Signature`.
@@ -66,6 +113,34 @@ export default {
 
     if (request.method === "GET" && url.pathname === "/health") {
       return json({ ok: true, service: "dastak-sms-relay", gateway: "sms-gate" });
+    }
+
+    if (request.method === "GET" && url.pathname === "/api/push-key") {
+      return json({ ok: true, publicKey: env.VAPID_PUBLIC_KEY || "" });
+    }
+
+    if (request.method === "POST" && url.pathname === "/api/push-subscribe") {
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return json({ ok: false, error: "Invalid JSON" }, 400);
+      }
+      const sessionId = String(body.sessionId || "").trim();
+      const subscription = body.subscription;
+      if (!sessionId || !subscription || !subscription.endpoint) {
+        return json({ ok: false, error: "Missing sessionId or subscription" }, 400);
+      }
+      const thread = await env.SESSIONS.get(`session:${sessionId}`, { type: "json" });
+      if (!thread) {
+        return json({ ok: false, error: "Unknown session" }, 404);
+      }
+      thread.pushSub = subscription;
+      if (body.pageUrl) thread.pageUrl = String(body.pageUrl);
+      await env.SESSIONS.put(`session:${sessionId}`, JSON.stringify(thread), {
+        expirationTtl: SESSION_TTL,
+      });
+      return json({ ok: true });
     }
 
     if (request.method === "POST" && url.pathname === "/api/send") {
@@ -212,6 +287,14 @@ export default {
         await env.SESSIONS.put(`session:${sessionId}`, JSON.stringify(thread), {
           expirationTtl: SESSION_TTL,
         });
+
+        if (thread.pushSub) {
+          try {
+            await sendWebPush(thread.pushSub, env);
+          } catch {
+            // Do not fail webhook acknowledgement on push delivery error
+          }
+        }
       }
 
       return json({ ok: true, sessionId });

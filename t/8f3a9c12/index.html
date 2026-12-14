@@ -28,6 +28,14 @@
         Thank you for picking this up. Send a quick note below and Dastak will alert the owner via masked SMS without sharing anyone&rsquo;s personal number.
       </p>
 
+      <div id="notify-banner" class="notify-banner">
+        <div class="notify-banner__copy">
+          <span class="notify-banner__title">Get reply alerts</span>
+          <span id="notify-text" class="notify-banner__text">Allow notifications to get alerted when the owner replies, even if you close this page.</span>
+        </div>
+        <button type="button" id="notify-btn" class="notify-banner__btn">Allow</button>
+      </div>
+
       <form
         id="recovery-form"
         class="recovery-form"
@@ -85,6 +93,22 @@
       </p>
     </section>
   </main>
+  <dialog id="delay-dialog" class="delay-dialog" closedby="any" aria-labelledby="delay-dialog-title">
+    <span class="delay-dialog__eyebrow">Owner notified via SMS</span>
+    <h2 id="delay-dialog-title" class="delay-dialog__title">Waiting on a reply?</h2>
+    <p class="delay-dialog__text">
+      The owner has been alerted, but replies can take a moment. You can share your GPS location, tell them where you&rsquo;ll leave it, or wait a bit for a reply.
+    </p>
+    <div class="delay-dialog__actions">
+      <button type="button" id="delay-gps-btn" class="delay-dialog__gps-btn">Share GPS location</button>
+      <form id="delay-note-form" class="delay-dialog__note-form">
+        <input id="delay-note-input" class="field__input" type="text" aria-label="Where will you leave it?" placeholder="e.g. Left it at the front desk" required>
+        <button type="submit" class="delay-dialog__send-btn">Send</button>
+      </form>
+      <button type="button" id="delay-wait-btn" class="delay-dialog__wait-btn" autofocus>Wait a bit for a reply</button>
+    </div>
+    <p id="delay-dialog-status" class="delay-dialog__status" role="status"></p>
+  </dialog>
   <script src="../recovery.js"></script>
   <script type="module" src="../../assets/js/smooth-scroll.js"></script>
 </body>
