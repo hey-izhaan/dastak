@@ -560,28 +560,7 @@ svg {
   place-items: center;
 }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .manifesto__copy {
-      animation: manifesto-reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 5% cover 52%;
-    }
-  }
-}
-
-@keyframes manifesto-reveal {
-  from {
-    opacity: 0.14;
-    translate: 0 2.5rem;
-    filter: blur(4px);
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-    filter: blur(0);
-  }
-}
+/* Manifesto line-by-line opacity scrub is handled by GSAP ScrollTrigger + SplitText */
 
 /* =========================================================
    Section 3: Scroll-Stopping QR Assembly Showcase
@@ -622,6 +601,21 @@ svg {
   gap: clamp(1.25rem, 4vh, 2.25rem);
 }
 
+.qr-showcase--compact .qr-showcase__sticky::after {
+  content: "";
+  flex: none;
+  block-size: clamp(15rem, 66svh, 25rem);
+}
+
+.qr-showcase--compact .qr-stage {
+  position: sticky;
+  inset-block-start: var(--qr-pin-start, 0.75rem);
+}
+
+.qr-showcase--compact .qr-tag-card {
+  inline-size: min(100%, clamp(9.5rem, 50svh, 16.5rem));
+}
+
 .qr-particles {
   position: absolute;
   z-index: 1;
@@ -632,7 +626,6 @@ svg {
 }
 
 .qr-stage {
-  position: relative;
   inline-size: min(56rem, 100%);
   display: grid;
   place-items: center;

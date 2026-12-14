@@ -9,7 +9,9 @@ function setupQRShowcase() {
   const showcase = canvas.closest(".qr-showcase");
   const track = showcase.querySelector(".qr-showcase__track");
   const sticky = showcase.querySelector(".qr-showcase__sticky");
-  const field = sticky.querySelector(".qr-particles");
+  const header = sticky.querySelector(".ecosystem__header");
+  const stage = sticky.querySelector(".qr-stage");
+  const field = stage.querySelector(".qr-particles");
   const fieldContext = field.getContext("2d");
 
   // Version 2 QR payload: https://dastak.pages.dev
@@ -134,31 +136,45 @@ function setupQRShowcase() {
   }
 
   let scrub = false;
+  let progressRoot = track;
   let startInset = 0;
   let travelDistance = 1;
   let frame = 0;
 
   function update() {
     frame = 0;
-    const offset = startInset - track.getBoundingClientRect().top;
+    const offset = startInset - progressRoot.getBoundingClientRect().top;
     draw(scrub ? clamp(offset / (travelDistance * 0.82), 0, 1) : 1);
   }
 
   function measure() {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    showcase.classList.remove("qr-showcase--compact");
     const gap = parseFloat(getComputedStyle(sticky).rowGap);
-    const contentHeight = Array.from(sticky.children).filter((child) => child !== field)
-      .reduce((height, child) => height + child.getBoundingClientRect().height, 0) + gap;
-    scrub = Boolean(fieldContext) && !reducedMotion.matches && contentHeight <= window.innerHeight - 3 * rem;
-    showcase.classList.toggle("qr-showcase--scrub", scrub);
-
-    const trackStyle = getComputedStyle(track);
-    const topPadding = parseFloat(trackStyle.paddingTop);
-    const bottomPadding = parseFloat(trackStyle.paddingBottom);
-    startInset = 1.5 * rem - topPadding;
-    travelDistance = Math.max(1, track.clientHeight - topPadding - bottomPadding - sticky.offsetHeight);
+    const headerHeight = header.getBoundingClientRect().height;
+    const contentHeight = headerHeight + gap + stage.offsetHeight;
+    scrub = Boolean(fieldContext) && !reducedMotion.matches;
+    const compact = scrub && contentHeight > window.innerHeight - 3 * rem;
+    showcase.classList.toggle("qr-showcase--scrub", scrub && !compact);
+    showcase.classList.toggle("qr-showcase--compact", compact);
 
     if (scrub) {
+      if (compact) {
+        const gutter = 0.75 * rem;
+        const pinStart = Math.min(gutter, window.innerHeight - stage.offsetHeight - gutter);
+        stage.style.setProperty("--qr-pin-start", `${pinStart}px`);
+        progressRoot = sticky;
+        startInset = pinStart - headerHeight - gap;
+        travelDistance = Math.max(1, sticky.clientHeight - headerHeight - gap - stage.offsetHeight);
+      } else {
+        const trackStyle = getComputedStyle(track);
+        const topPadding = parseFloat(trackStyle.paddingTop);
+        const bottomPadding = parseFloat(trackStyle.paddingBottom);
+        progressRoot = track;
+        startInset = 1.5 * rem - topPadding;
+        travelDistance = Math.max(1, track.clientHeight - topPadding - bottomPadding - sticky.offsetHeight);
+      }
+
       const bounds = field.getBoundingClientRect();
       const qrBounds = canvas.getBoundingClientRect();
       const scale = Math.min(window.devicePixelRatio || 1, 2);
@@ -247,5 +263,130 @@ function setupLanyard() {
   });
 }
 
+function setupWaitlist() {
+  const dialog = document.querySelector("#join-waitlist");
+  if (!dialog) return;
+
+  const form = dialog.querySelector(".waitlist-form");
+  const status = form.querySelector(".waitlist-form__status");
+  const launchers = document.querySelectorAll("[data-waitlist-open]");
+  let opener;
+  let closing = false;
+
+  function open(trigger) {
+    if (dialog.open) return;
+    opener = trigger;
+    dialog.showModal();
+    // Establish the off-screen starting position before transitioning in.
+    dialog.getBoundingClientRect();
+    dialog.classList.add("is-visible");
+  }
+
+  async function close() {
+    if (!dialog.open || closing) return;
+    closing = true;
+    dialog.classList.remove("is-visible");
+    dialog.getBoundingClientRect();
+    await Promise.allSettled(dialog.getAnimations().map((animation) => animation.finished));
+    dialog.close();
+    if (location.hash === "#join-waitlist") {
+      history.replaceState(history.state, "", "#waitlist");
+    }
+    (opener || launchers[0])?.focus({ preventScroll: true });
+    closing = false;
+  }
+
+  launchers.forEach((launcher) => {
+    launcher.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      open(launcher);
+    });
+  });
+  dialog.querySelector("[data-waitlist-close]").addEventListener("click", close);
+  dialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    close();
+  });
+
+  function isOutside(event) {
+    const bounds = dialog.getBoundingClientRect();
+    return event.target === dialog && (
+      event.clientX < bounds.left || event.clientX > bounds.right ||
+      event.clientY < bounds.top || event.clientY > bounds.bottom
+    );
+  }
+  let pressedOutside = false;
+  dialog.addEventListener("pointerdown", (event) => { pressedOutside = isOutside(event); });
+  dialog.addEventListener("click", (event) => {
+    if (pressedOutside && isOutside(event)) close();
+  });
+
+  form.addEventListener("input", () => { status.textContent = ""; });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    form.reset();
+    status.textContent = "Demo complete. This was a preview of joining the waitlist.";
+  });
+
+  const followHash = () => {
+    if (location.hash === "#join-waitlist") open();
+  };
+  window.addEventListener("hashchange", followHash);
+  followHash();
+}
+
+async function setupManifestoScrub() {
+  const container = document.querySelector(".manifesto__inner");
+  const paragraphs = document.querySelectorAll(".manifesto__copy");
+  if (!container || !paragraphs.length) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  try {
+    const [{ default: gsap }, { ScrollTrigger }, { SplitText }] = await Promise.all([
+      import("https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js"),
+      import("https://cdn.jsdelivr.net/npm/gsap@3.13.0/ScrollTrigger.js"),
+      import("https://cdn.jsdelivr.net/npm/gsap@3.13.0/SplitText.js"),
+    ]);
+
+    gsap.registerPlugin(ScrollTrigger, SplitText);
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
+
+    let scrubTween;
+    SplitText.create(paragraphs, {
+      type: "lines",
+      autoSplit: true,
+      onSplit(self) {
+        if (scrubTween) {
+          scrubTween.scrollTrigger?.kill();
+          scrubTween.kill();
+        }
+        scrubTween = gsap.fromTo(
+          self.lines,
+          { opacity: 0.2 },
+          {
+            opacity: 1,
+            stagger: 0.18,
+            ease: "none",
+            scrollTrigger: {
+              trigger: container,
+              start: "top 75%",
+              end: "bottom 55%",
+              scrub: true,
+            },
+          }
+        );
+        return scrubTween;
+      },
+    });
+  } catch (err) {
+    console.warn("Manifesto GSAP scrub skipped:", err);
+  }
+}
+
 setupQRShowcase();
 setupLanyard();
+setupWaitlist();
+setupManifestoScrub();
