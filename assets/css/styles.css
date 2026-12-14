@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --bg-page: #ffffff;
   --bg-hero: #f7f7f7;
@@ -1233,7 +1233,7 @@ svg {
 .credit-banner--lifestyle {
   background:
     linear-gradient(90deg, rgba(9, 9, 11, 0.92) 0%, rgba(9, 9, 11, 0.65) 50%, rgba(9, 9, 11, 0.12) 100%),
-    url("dastak-tag-lifestyle.jpg");
+    url("../images/dastak-tag-lifestyle.jpg");
   background-size: cover;
   background-position: right center;
 }
@@ -1994,9 +1994,9 @@ svg {
   background-color: #101a25;
   background-image:
     linear-gradient(180deg, rgb(5 10 17 / 0.42), transparent 65%),
-    url("dastak-waitlist-campus.webp");
+    url("../images/dastak-waitlist-campus.webp");
   background-size: cover;
-  background-position: center top;
+  background-position: center top, center 75%;
   color: #ffffff;
 }
 
