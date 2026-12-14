@@ -153,39 +153,17 @@ body {
 }
 
 .field__gps:hover {
+  color: #084e7c;
   text-decoration: underline;
 }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.625rem;
-  font-family: var(--font-sans);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  text-decoration: none;
-  border: 0;
-  border-radius: 0.75rem;
-  cursor: pointer;
-  min-block-size: 3.125rem;
-}
-
-.btn--primary {
-  background-color: #0a0a0b;
-  color: #ffffff;
-  padding: 0.4375rem 0.4375rem 0.4375rem 1.25rem;
-  justify-content: space-between;
-}
-
-.btn__badge {
-  inline-size: 2.25rem;
-  block-size: 2.25rem;
-  border-radius: 0.5rem;
-  background-color: #f6df52;
-  color: #111111;
-  display: grid;
-  place-items: center;
+.recovery-form .btn {
+  --btn-justify: space-between;
+  --btn-gap: 0.625rem;
+  --btn-font-size: 0.9375rem;
+  --btn-font-weight: 600;
+  --btn-radius: 0.75rem;
+  --btn-padding: 0.4375rem 0.4375rem 0.4375rem 1.25rem;
 }
 
 .field__input {
@@ -351,4 +329,16 @@ body {
 .chat-composer__btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+.chat-composer__btn:not(:disabled):hover {
+  background-color: #1b1b1c;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .field__gps,
+  .chat-header__reset,
+  .chat-composer__btn {
+    transition: background-color var(--action-motion), color var(--action-motion);
+  }
 }

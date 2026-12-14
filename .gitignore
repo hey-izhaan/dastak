@@ -13,3 +13,4 @@ desktop.ini
 .env.local
 .wrangler/
 worker/.wrangler/
+node_modules/

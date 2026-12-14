@@ -1,3 +1,7 @@
+:root {
+  --action-motion: 180ms ease;
+}
+
 .btn {
   box-sizing: border-box;
   display: inline-flex;
@@ -17,11 +21,30 @@
   text-align: center;
   text-decoration: none;
   cursor: pointer;
-  transition: opacity 150ms ease;
+  transition: background-color var(--action-motion), color var(--action-motion);
 }
 
-.btn:hover {
-  opacity: var(--btn-hover-opacity, 0.92);
+@media (hover: hover) {
+  .btn:not(:disabled):hover {
+    background-color: var(--btn-hover-background, var(--btn-background));
+  }
+
+  a:not(.btn):hover {
+    color: var(--blueprint-blue, #0d6ca8);
+  }
+
+  .hero-nav__brand:hover {
+    opacity: 0.74;
+  }
+}
+
+.btn:not(:disabled):active {
+  background-color: var(--btn-hover-background, var(--btn-background));
+}
+
+a:not(.btn) {
+  transition: color var(--action-motion), background-color var(--action-motion),
+    text-decoration-color var(--action-motion), opacity var(--action-motion);
 }
 
 .btn:focus-visible {
@@ -36,6 +59,7 @@
 
 .btn--primary {
   --btn-background: var(--bg-dark, #0a0a0b);
+  --btn-hover-background: color-mix(in srgb, var(--btn-background), white 7%);
   --btn-color: var(--text-inverse, #fff);
   --btn-min-size: 3.125rem;
   --btn-padding: 0.4375rem 0.4375rem 0.4375rem 1.5rem;
@@ -44,6 +68,7 @@
 .btn--secondary,
 .btn--nav {
   --btn-background: var(--bg-muted, #e7e7e7);
+  --btn-hover-background: color-mix(in srgb, var(--btn-background), black 5%);
   --btn-color: var(--text-primary, #111);
 }
 
@@ -77,7 +102,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn {
+  .btn,
+  a:not(.btn) {
     transition: none;
   }
 }

@@ -8,11 +8,12 @@ function setupQRShowcase() {
 
   const showcase = canvas.closest(".qr-showcase");
   const track = showcase.querySelector(".qr-showcase__track");
-  const sticky = showcase.querySelector(".qr-showcase__sticky");
-  const header = sticky.querySelector(".ecosystem__header");
-  const stage = sticky.querySelector(".qr-stage");
+  const layout = showcase.querySelector(".qr-showcase__layout");
+  const header = layout.querySelector(".ecosystem__header");
+  const stage = layout.querySelector(".qr-stage");
   const field = stage.querySelector(".qr-particles");
   const fieldContext = field.getContext("2d");
+  const mobileLayout = window.matchMedia("(max-width: 48rem)");
 
   // Version 2 QR payload: https://dastak.pages.dev
   const matrix = [
@@ -150,29 +151,30 @@ function setupQRShowcase() {
   function measure() {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     showcase.classList.remove("qr-showcase--compact");
-    const gap = parseFloat(getComputedStyle(sticky).rowGap);
-    const headerHeight = header.getBoundingClientRect().height;
-    const contentHeight = headerHeight + gap + stage.offsetHeight;
+    const gap = parseFloat(getComputedStyle(layout).rowGap);
+    const stageOffset = header.getBoundingClientRect().height + gap;
     scrub = Boolean(fieldContext) && !reducedMotion.matches;
-    const compact = scrub && contentHeight > window.innerHeight - 3 * rem;
+    const compact = scrub && (
+      mobileLayout.matches || stageOffset + stage.offsetHeight > window.innerHeight - 3 * rem
+    );
     showcase.classList.toggle("qr-showcase--scrub", scrub && !compact);
     showcase.classList.toggle("qr-showcase--compact", compact);
 
     if (scrub) {
       if (compact) {
-        const gutter = 0.75 * rem;
-        const pinStart = Math.min(gutter, window.innerHeight - stage.offsetHeight - gutter);
+        const freeSpace = window.innerHeight - stage.offsetHeight;
+        const pinStart = Math.min(freeSpace / 2, freeSpace - 0.75 * rem);
         stage.style.setProperty("--qr-pin-start", `${pinStart}px`);
-        progressRoot = sticky;
-        startInset = pinStart - headerHeight - gap;
-        travelDistance = Math.max(1, sticky.clientHeight - headerHeight - gap - stage.offsetHeight);
+        progressRoot = layout;
+        startInset = pinStart - stageOffset;
+        travelDistance = Math.max(1, layout.clientHeight - stageOffset - stage.offsetHeight);
       } else {
         const trackStyle = getComputedStyle(track);
         const topPadding = parseFloat(trackStyle.paddingTop);
         const bottomPadding = parseFloat(trackStyle.paddingBottom);
         progressRoot = track;
         startInset = 1.5 * rem - topPadding;
-        travelDistance = Math.max(1, track.clientHeight - topPadding - bottomPadding - sticky.offsetHeight);
+        travelDistance = Math.max(1, track.clientHeight - topPadding - bottomPadding - layout.offsetHeight);
       }
 
       const bounds = field.getBoundingClientRect();
