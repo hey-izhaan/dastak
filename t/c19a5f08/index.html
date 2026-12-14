@@ -28,7 +28,7 @@
       <form
         id="recovery-form"
         class="recovery-form"
-        data-webhook="YOUR_MAKE_WEBHOOK_URL"
+        data-relay="https://dastak-sms-relay.heyizhaan.workers.dev"
         data-tag-id="c19a5f08"
       >
         <div class="field">
@@ -55,6 +55,27 @@
       </form>
 
       <div id="recovery-status" class="recovery-status" role="status" aria-live="polite" hidden></div>
+
+      <section id="chat-panel" class="chat-panel" aria-label="Masked Two-Way Chat" hidden>
+        <div class="chat-header">
+          <span class="chat-header__status">
+            <span class="chat-header__dot" aria-hidden="true"></span>
+            Owner notified via SMS
+          </span>
+          <button type="button" id="chat-reset" class="chat-header__reset">New report</button>
+        </div>
+        <div id="chat-thread" class="chat-thread" aria-live="polite"></div>
+        <form id="chat-composer" class="chat-composer">
+          <input
+            id="chat-input"
+            class="field__input chat-composer__input"
+            type="text"
+            placeholder="Send a follow-up note..."
+            required
+          >
+          <button type="submit" class="chat-composer__btn">Send</button>
+        </form>
+      </section>
 
       <p class="recovery-privacy">
         Powered by Dastak masked SMS. Personal phone numbers stay private.

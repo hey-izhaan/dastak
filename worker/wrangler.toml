@@ -1,0 +1,7 @@
+name = "dastak-sms-relay"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[[kv_namespaces]]
+binding = "SESSIONS"
+id = "1a30b878c4544f309a1d5d02e5bb2c0d"

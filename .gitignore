@@ -11,3 +11,5 @@ desktop.ini
 *.log
 .env
 .env.local
+.wrangler/
+worker/.wrangler/
