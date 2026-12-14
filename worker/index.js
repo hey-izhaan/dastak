@@ -46,6 +46,72 @@ async function verifySignature(rawBody, signatureHeader, secret) {
   return hex === cleanHeader;
 }
 
+async function getActiveDeviceId(env) {
+  if (env.TEXTBEE_DEVICE_ID) return env.TEXTBEE_DEVICE_ID;
+  const cached = await env.SESSIONS.get("meta:device_id");
+  if (cached) return cached;
+
+  const res = await fetch("https://api.textbee.dev/api/v1/gateway/devices", {
+    headers: { "x-api-key": env.TEXTBEE_API_KEY },
+  });
+  if (!res.ok) return "";
+  const data = await res.json();
+  const devices = Array.isArray(data.data) ? data.data : [];
+  const active = devices.find((d) => d.enabled && d.isDefault) || devices.find((d) => d.enabled) || devices[0];
+  if (active && active._id) {
+    await env.SESSIONS.put("meta:device_id", active._id, { expirationTtl: 3600 });
+    return active._id;
+  }
+  return "";
+}
+
+async function syncReceivedSmsFromTextBee(thread, env) {
+  const deviceId = await getActiveDeviceId(env);
+  if (!deviceId) return thread;
+
+  const res = await fetch(
+    `https://api.textbee.dev/api/v1/gateway/devices/${deviceId}/get-received-sms`,
+    { headers: { "x-api-key": env.TEXTBEE_API_KEY } }
+  );
+  if (!res.ok) return thread;
+
+  const payload = await res.json();
+  const list = Array.isArray(payload.data) ? payload.data : [];
+  const firstAt = thread.startedAt || (thread.messages[0] && thread.messages[0].at) || "";
+  const startMs = firstAt ? new Date(firstAt).getTime() - 5000 : 0;
+  const existingIds = new Set(thread.messages.map((m) => m.id));
+  let changed = false;
+
+  for (const sms of list) {
+    if (!sms || !sms._id || existingIds.has(sms._id)) continue;
+    const sender = normalizePkPhone(sms.sender);
+    if (sender !== thread.ownerPhone) continue;
+    const text = String(sms.message || "").trim();
+    if (!text || text.startsWith("DASTAK")) continue;
+
+    const receivedMs = sms.receivedAt ? new Date(sms.receivedAt).getTime() : 0;
+    if (startMs && receivedMs && receivedMs < startMs) continue;
+
+    thread.messages.push({
+      id: sms._id,
+      from: "owner",
+      text,
+      at: sms.receivedAt || new Date().toISOString(),
+    });
+    existingIds.add(sms._id);
+    changed = true;
+  }
+
+  if (changed) {
+    thread.messages.sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
+    await env.SESSIONS.put(`session:${thread.sessionId}`, JSON.stringify(thread), {
+      expirationTtl: SESSION_TTL,
+    });
+  }
+
+  return thread;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -113,11 +179,13 @@ export default {
       }
 
       const existing = await env.SESSIONS.get(`session:${sessionId}`, { type: "json" });
+      const nowIso = new Date().toISOString();
       const thread = existing || {
         sessionId,
         tagId,
         ownerPhone,
         finderName: finderName || "Finder",
+        startedAt: nowIso,
         messages: [],
       };
 
@@ -125,7 +193,7 @@ export default {
         id: makeId(),
         from: "finder",
         text: displayText,
-        at: new Date().toISOString(),
+        at: nowIso,
       };
       thread.messages.push(msg);
 
@@ -162,7 +230,7 @@ export default {
 
       const senderPhone = normalizePkPhone(payload.sender);
       const replyText = String(payload.message || "").trim();
-      if (!senderPhone || !replyText) {
+      if (!senderPhone || !replyText || replyText.startsWith("DASTAK")) {
         return json({ ok: false, error: "Missing sender or message" }, 400);
       }
 
@@ -176,16 +244,20 @@ export default {
         return json({ ok: true, status: "session_expired" });
       }
 
-      thread.messages.push({
-        id: payload.smsId || makeId(),
-        from: "owner",
-        text: replyText,
-        at: payload.receivedAt || new Date().toISOString(),
-      });
+      const msgId = payload.smsId || makeId();
+      if (!thread.messages.some((m) => m.id === msgId)) {
+        thread.messages.push({
+          id: msgId,
+          from: "owner",
+          text: replyText,
+          at: payload.receivedAt || new Date().toISOString(),
+        });
+        thread.messages.sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
 
-      await env.SESSIONS.put(`session:${sessionId}`, JSON.stringify(thread), {
-        expirationTtl: SESSION_TTL,
-      });
+        await env.SESSIONS.put(`session:${sessionId}`, JSON.stringify(thread), {
+          expirationTtl: SESSION_TTL,
+        });
+      }
 
       return json({ ok: true, sessionId });
     }
@@ -195,10 +267,14 @@ export default {
       if (!sessionId) {
         return json({ ok: false, error: "Missing sessionId" }, 400);
       }
-      const thread = await env.SESSIONS.get(`session:${sessionId}`, { type: "json" });
+      let thread = await env.SESSIONS.get(`session:${sessionId}`, { type: "json" });
+      if (!thread) {
+        return json({ ok: true, messages: [] });
+      }
+      thread = await syncReceivedSmsFromTextBee(thread, env);
       return json({
         ok: true,
-        messages: thread ? thread.messages : [],
+        messages: thread.messages || [],
       });
     }
 
