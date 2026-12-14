@@ -1,0 +1,83 @@
+.btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: var(--btn-justify, center);
+  gap: var(--btn-gap, 0.75rem);
+  min-block-size: var(--btn-min-size, 0);
+  padding: var(--btn-padding, 0);
+  border: var(--btn-border, 0);
+  border-radius: var(--btn-radius, 0.6875rem);
+  font-family: var(--font-sans, "Helvetica Neue", Helvetica, Arial, sans-serif);
+  font-size: var(--btn-font-size, 0.875rem);
+  font-weight: var(--btn-font-weight, 500);
+  line-height: var(--btn-line-height, 1.2);
+  background-color: var(--btn-background);
+  color: var(--btn-color);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+
+.btn:hover {
+  opacity: var(--btn-hover-opacity, 0.92);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--blueprint-blue, #0d6ca8);
+  outline-offset: 3px;
+}
+
+.btn:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.btn--primary {
+  --btn-background: var(--bg-dark, #0a0a0b);
+  --btn-color: var(--text-inverse, #fff);
+  --btn-min-size: 3.125rem;
+  --btn-padding: 0.4375rem 0.4375rem 0.4375rem 1.5rem;
+}
+
+.btn--secondary,
+.btn--nav {
+  --btn-background: var(--bg-muted, #e7e7e7);
+  --btn-color: var(--text-primary, #111);
+}
+
+.btn--secondary {
+  --btn-min-size: 3.125rem;
+  --btn-padding: 0.875rem 1.5rem;
+}
+
+.btn--nav {
+  --btn-padding: 0.5625rem 1rem;
+  --btn-font-size: 0.8125rem;
+}
+
+.btn__badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 0.5rem;
+  background-color: var(--accent-yellow, #f6df52);
+  color: var(--text-primary, #111);
+}
+
+.btn__badge:empty::before {
+  content: "";
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6h7M6.5 3l3 3-3 3' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}

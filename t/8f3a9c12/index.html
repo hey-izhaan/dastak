@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Return Found Item | Dastak</title>
+  <link rel="stylesheet" href="../recovery.css">
+</head>
+<body>
+  <main class="recovery-shell">
+    <nav class="recovery-nav" aria-label="Dastak Recovery">
+      <img src="../../logo.svg" alt="Dastak" class="recovery-logo">
+      <span class="recovery-badge">Private Return</span>
+    </nav>
+
+    <section class="recovery-card" aria-labelledby="item-title">
+      <div class="item-banner">
+        <span class="item-banner__eyebrow">Found this? Help it get home.</span>
+        <h1 id="item-title" class="item-banner__title">Dastak Protected Item</h1>
+        <p class="item-banner__owner">Owner will be notified anonymously</p>
+      </div>
+
+      <p class="recovery-intro">
+        Thank you for picking this up. Send a quick note below and Dastak will alert the owner via masked SMS without sharing anyone&rsquo;s personal number.
+      </p>
+
+      <form
+        id="recovery-form"
+        class="recovery-form"
+        data-webhook="YOUR_MAKE_WEBHOOK_URL"
+        data-tag-id="8f3a9c12"
+      >
+        <div class="field">
+          <label class="field__label" for="finder-name">Your Name</label>
+          <input class="field__input" id="finder-name" name="finderName" type="text" autocomplete="name" placeholder="e.g. Sara Khan" required>
+        </div>
+
+        <div class="field">
+          <div class="field__row">
+            <label class="field__label" for="finder-location">Where did you find it?</label>
+            <button type="button" class="field__gps" id="gps-btn">Use current GPS pin</button>
+          </div>
+          <input class="field__input" id="finder-location" name="location" type="text" placeholder="e.g. Cafeteria front counter" required>
+        </div>
+
+        <button type="submit" class="btn btn--primary">
+          <span>Send Masked Alert</span>
+          <span class="btn__badge" aria-hidden="true">
+            <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.5 6h7M6.5 3l3 3-3 3"/>
+            </svg>
+          </span>
+        </button>
+      </form>
+
+      <div id="recovery-status" class="recovery-status" role="status" aria-live="polite" hidden></div>
+
+      <p class="recovery-privacy">
+        Powered by Dastak masked SMS. Personal phone numbers stay private.
+      </p>
+    </section>
+  </main>
+  <script src="../recovery.js"></script>
+</body>
+</html>

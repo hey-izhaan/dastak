@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dastak: Smart Lost-Item Recovery</title>
+  <link rel="stylesheet" href="buttons.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <nav class="hero-nav" aria-label="Primary">
+      <a href="#" class="hero-nav__brand" aria-label="Dastak Home">
+        <img src="logo.svg" alt="Dastak" class="brand-logo brand-logo--dark">
+      </a>
+      <a href="#waitlist" class="btn btn--nav">Get Early Access</a>
+    </nav>
+
+    <div class="hero-content">
+      <h1 class="hero-title">Help good people find you.</h1>
+      <p class="hero-subtitle">
+        Most people who find your lost keys or bag don&rsquo;t want to keep them. They just don&rsquo;t know how to return them. Dastak gives them an instant, private way to reach you.
+      </p>
+      <div class="hero-actions">
+        <a href="#waitlist" class="btn btn--primary">
+          <span>Get Early Access</span>
+          <span class="btn__badge" aria-hidden="true">
+            <svg viewBox="0 0 12 12" width="10" height="10" fill="currentColor">
+              <path d="M3 2.2v7.6L9.8 6 3 2.2z"/>
+            </svg>
+          </span>
+        </a>
+        <a href="#qr-showcase" class="btn btn--secondary">See how it works</a>
+      </div>
+    </div>
+
+    <!-- Separate overlapping visual stage: 3D tag backdrop + animated iMessage phone -->
+    <div class="hero-stage">
+      <!-- Layer 1: Background container with 3D transparent Dastak cards on both sides -->
+      <div class="hero-backdrop" aria-hidden="true">
+        <div class="backdrop-cluster backdrop-cluster--left">
+          <img src="dastak-card-3d-back.png" alt="" class="hero-tag-3d hero-tag-3d--l-back">
+          <img src="dastak-card-3d-front.png" alt="" class="hero-tag-3d hero-tag-3d--l-front">
+        </div>
+
+        <div class="backdrop-cluster backdrop-cluster--right">
+          <img src="dastak-card-3d-front.png" alt="" class="hero-tag-3d hero-tag-3d--r-back">
+          <img src="dastak-card-3d-back.png" alt="" class="hero-tag-3d hero-tag-3d--r-front">
+        </div>
+      </div>
+
+      <!-- Layer 2: Mobile device mockup with animated iMessage bag-found alert -->
+      <div class="hero-phone-wrap">
+        <div class="phone-frame" role="img" aria-label="Animated iMessage alert showing a lost backpack was found">
+          <div class="phone-screen phone-screen--imsg">
+            <div class="phone-statusbar">
+              <span class="phone-time">9:41</span>
+              <span class="phone-island" aria-hidden="true"></span>
+              <span class="phone-signals" aria-hidden="true">
+                <span class="sig-bars"></span>
+                <span class="sig-bat"></span>
+              </span>
+            </div>
+
+            <div class="imsg-topbar">
+              <span class="imsg-back" aria-hidden="true">&lsaquo;</span>
+              <div class="imsg-contact">
+                <span class="imsg-avatar" aria-hidden="true">D</span>
+                <span class="imsg-name">Dastak Alert</span>
+                <span class="imsg-sub">Masked SMS &bull; Private</span>
+              </div>
+              <span class="imsg-spacer" aria-hidden="true"></span>
+            </div>
+
+            <div class="imsg-thread">
+              <span class="imsg-timestamp">Today 1:14 PM</span>
+
+              <div class="imsg-bubble imsg-bubble--in imsg-anim-1">
+                Hi Izhaan! Someone just scanned your Dastak tag on your <strong>Black Backpack</strong>.
+              </div>
+
+              <div class="imsg-bubble imsg-bubble--in imsg-anim-2">
+                <strong>Location:</strong> Iqra University Cafeteria
+              </div>
+
+              <div class="imsg-bubble imsg-bubble--in imsg-anim-3">
+                &ldquo;Left it safely at the front counter for you!&rdquo;
+              </div>
+
+              <div class="imsg-bubble imsg-bubble--out imsg-anim-4">
+                Thank you so much! Heading there right now.
+              </div>
+
+              <span class="imsg-status imsg-anim-5">Delivered &bull; Your number stayed hidden</span>
+            </div>
+
+            <div class="imsg-composer" aria-hidden="true">
+              <span class="imsg-plus">+</span>
+              <span class="imsg-input">iMessage &bull; Privacy Masked</span>
+            </div>
+
+            <div class="phone-home-indicator" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Section 2: Manifesto / Psychological Positioning -->
+    <section class="manifesto" aria-labelledby="manifesto-lead">
+      <div class="manifesto__inner">
+        <p id="manifesto-lead" class="manifesto__copy">
+          When something goes missing on campus, in a caf&eacute;, or in transit, the hardest part isn&rsquo;t finding someone honest. It&rsquo;s that honest finders have no way to reach you.
+        </p>
+        <p class="manifesto__copy">
+          A set of keys or a backpack gives no clues. Even someone who wants to hand it back ends up leaving it behind or hoping you&rsquo;ll retrace your steps.
+        </p>
+        <p class="manifesto__copy">
+          Dastak bridges that moment. One scan or tap lets any finder alert you in seconds, without apps, batteries, or sharing your personal number.
+        </p>
+        <p class="manifesto__copy">
+          Most people want to do the right thing. Give them the way.
+        </p>
+
+        <a href="#trailer" class="btn btn--secondary manifesto__cta">
+          <span class="manifesto__thumb" aria-hidden="true">
+            <span class="manifesto__play">
+              <svg viewBox="0 0 12 12" width="10" height="10" fill="currentColor">
+                <path d="M3.2 2.2v7.6L9.8 6 3.2 2.2z"/>
+              </svg>
+            </span>
+          </span>
+          <span>Watch the commercial</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Section 3: Scroll-Stopping QR Assembly Showcase -->
+    <section id="qr-showcase" class="ecosystem qr-showcase" aria-labelledby="ecosystem-title">
+      <div class="qr-showcase__track">
+        <div class="qr-showcase__sticky">
+          <canvas class="qr-particles" aria-hidden="true"></canvas>
+          <div class="ecosystem__header">
+            <h2 id="ecosystem-title" class="section-heading">
+              Turn a dead end<br>into a return path.
+            </h2>
+            <p class="section-lead">
+              Scroll to connect the pieces. A Dastak tag turns a silent lost item into an instant, frictionless way home, with no app or battery needed.
+            </p>
+            <ul class="partner-strip" aria-label="Dastak tag capabilities">
+              <li>QR Code</li>
+              <li>NTAG213 NFC</li>
+              <li>iOS &amp; Android</li>
+              <li>No App Needed</li>
+              <li>Zero Battery</li>
+              <li>Local SMS</li>
+            </ul>
+          </div>
+
+          <div class="qr-stage">
+            <div class="qr-tag-card" role="img" aria-label="Dastak tag back with dots that assemble into a QR code for dastak.pages.dev">
+              <span class="qr-tag-card__hole" aria-hidden="true"></span>
+              <span class="qr-tag-card__eyebrow">FOUND THIS?<br>HELP IT GET HOME.</span>
+              <span class="qr-tag-card__pill">IZHAAN</span>
+
+              <div class="qr-box">
+                <canvas class="qr-code" id="qr-code" width="396" height="396" aria-hidden="true"></canvas>
+              </div>
+
+              <span class="qr-tag-card__caption">Scan QR code or tap to notify owner anonymously</span>
+              <span class="qr-tag-card__sub">Fast, Secure &amp; Private Recovery</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Bento Grid 1 (Return Friction & Finder Form) -->
+    <section class="bento-section" aria-label="Return friction and browser recovery form">
+      <div class="bento-grid">
+        <!-- Card 1: Return friction -->
+        <article class="bento-card">
+          <div class="bento-card__copy">
+            <h2 class="bento-card__title">Built for real-world returns.</h2>
+            <p class="bento-card__text">
+              Most finders want to help. Removing app downloads and phone-number friction turns a dead end into a fast return.
+            </p>
+            <p class="bento-card__note">
+              Passive QR + NTAG213 NFC works across every modern smartphone.
+            </p>
+          </div>
+
+          <div class="bento-art bento-art--handoff">
+            <img src="dastak-handoff.webp" alt="Two people handing over a zip pouch with a Dastak tag attached to it" width="1536" height="1024" loading="lazy">
+          </div>
+        </article>
+
+        <!-- Card 2: Browser recovery form -->
+        <article class="bento-card">
+          <div class="bento-card__copy">
+            <h2 class="bento-card__title">Works on any phone, no app.</h2>
+            <p class="bento-card__text">
+              A finder simply scans the QR code or taps NFC, opening a calm, 10-second return form right in their mobile browser.
+            </p>
+          </div>
+
+          <div class="bento-art">
+            <img src="dastak-return-device.webp" alt="A phone displaying Dastak’s browser recovery form and Send Masked Alert button" width="852" height="1846" loading="lazy">
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 5: Dark Feature Banner (Zero battery. Zero subscription.) -->
+    <section class="banner-section" aria-labelledby="credit-title">
+      <div class="credit-banner credit-banner--lifestyle">
+        <div class="credit-banner__inner">
+          <div class="credit-banner__copy">
+            <h2 id="credit-title" class="credit-banner__title">Zero battery.<br>Zero subscription.</h2>
+            <p class="credit-banner__text">
+              Unlike Bluetooth trackers that die in months or lock features behind monthly fees, Dastak uses passive NTAG213 NFC and laser-crisp QR so it is always ready when it matters.
+            </p>
+            <p class="credit-banner__note">
+              Water-resistant matte-obsidian PVC built for keys, backpacks, laptops, and wallets.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Hanging Dastak Tag -->
+    <section class="split-showcase" aria-labelledby="wallet-title">
+      <div class="split-showcase__inner">
+        <div class="split-showcase__visual lanyard-stage">
+          <button class="lanyard" id="lanyard" type="button" aria-label="Show back of Dastak tag" aria-pressed="false">
+            <span class="lanyard__assembly" aria-hidden="true">
+              <span class="lanyard__strap"></span>
+              <span class="lanyard__tag">
+                <span class="lanyard__face">
+                  <img src="card%20front.svg" width="766" height="1338" alt="" draggable="false">
+                </span>
+                <span class="lanyard__face lanyard__face--back">
+                  <img src="Card%20Back.svg" width="766" height="1338" alt="" draggable="false">
+                </span>
+              </span>
+              <span class="lanyard__clasp"></span>
+            </span>
+          </button>
+          <span class="lanyard__hint" aria-hidden="true">Click or tap to flip</span>
+        </div>
+
+        <div class="split-showcase__copy">
+          <h2 id="wallet-title" class="split-showcase__title">No guessing.<br>No awkward calls.</h2>
+          <p class="split-showcase__text">
+            Finders don&rsquo;t have to hunt for ID cards, ask around, or share their own number. One scan opens a calm return form that pings you privately.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7: Bento Grid 2 (Isolated Tags & Local SMS) -->
+    <section class="bento-section bento-section--top-pad" aria-label="Tag profiles and local SMS delivery">
+      <div class="bento-grid">
+        <!-- Left Card: Tag Profiles -->
+        <article class="bento-card">
+          <div class="bento-card__copy">
+            <h2 class="bento-card__title">Tag everything you carry.</h2>
+            <p class="bento-card__text">
+              Assign separate private recovery pages to your backpack, keys, laptop, or wallet, each routed directly to its owner.
+            </p>
+          </div>
+
+          <div class="bento-photo-wrap">
+            <img src="dastak-card-keys.jpg" alt="Matte-obsidian Dastak smart tag attached to minimalist keys" class="bento-photo" loading="lazy">
+          </div>
+        </article>
+
+        <!-- Right Card: Local Pakistani SMS Delivery -->
+        <article class="bento-card">
+          <div class="bento-card__copy">
+            <h2 class="bento-card__title">Delivered via local Pakistani SMS.</h2>
+            <p class="bento-card__text">
+              Powered by a dedicated local SIM gateway, alerts arrive as real SMS on Jazz, Zong, Ufone, or Telenor, even without mobile data.
+            </p>
+          </div>
+
+          <div class="bento-art">
+            <img src="dastak-sms-device.webp" alt="A phone displaying a Dastak SMS about a black backpack found at the cafeteria" width="887" height="1774" loading="lazy">
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 8: Bento Grid 3 (Two-Way Alert & Essentials Stack) -->
+    <section class="bento-section bento-section--bottom-pad" aria-label="Masked alert flow and protected essentials">
+      <div class="bento-grid">
+        <!-- Left Card: Two-Way Masked Alert -->
+        <article class="bento-card">
+          <div class="bento-card__copy">
+            <h2 class="bento-card__title">One scan to two-way alert.</h2>
+            <p class="bento-card__text">
+              The finder submits a quick note, and Dastak routes a masked SMS straight to your phone, keeping both numbers private.
+            </p>
+          </div>
+
+          <div class="bento-art bento-art--wide">
+            <img src="dastak-two-way-devices.webp" alt="Dastak’s browser return form and SMS conversation on two phones linked by message and notification icons" width="1536" height="1024" loading="lazy">
+          </div>
+        </article>
+
+        <!-- Right Card: Protected Essentials Stack -->
+        <article class="bento-card">
+          <div class="bento-card__copy">
+            <h2 class="bento-card__title">Ready for every essential.</h2>
+            <p class="bento-card__text">
+              Pre-configured, non-indexed recovery pages keep every item protected without apps, logins, or monthly fees.
+            </p>
+          </div>
+
+          <div class="bento-photo-wrap">
+            <img src="dastak-card-wallet.jpg" alt="Front and back Dastak smart tags beside a slim black leather wallet" class="bento-photo" loading="lazy">
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 9: Dark Privacy & FAQ Section -->
+    <section class="security-section" aria-labelledby="security-title">
+      <div class="security__inner">
+        <div class="security__content">
+          <div class="security__copy">
+            <h2 id="security-title" class="security__title">Private by design.</h2>
+            <p class="security__text">
+              Your personal phone number never appears on the tag or the scan page. Finders reach you safely through masked local SMS.
+            </p>
+          </div>
+
+          <div class="security__list">
+            <details class="sec-item">
+              <summary class="sec-item__summary">
+                <span class="sec-item__icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M10 2.5 16.5 5v4.8c0 4-2.7 6.8-6.5 7.7-3.8-.9-6.5-3.7-6.5-7.7V5L10 2.5z"/>
+                  </svg>
+                </span>
+                <span class="sec-item__label">Masked phone number routing</span>
+                <span class="sec-item__plus" aria-hidden="true">+</span>
+              </summary>
+              <p class="sec-item__body">
+                Alerts are dispatched from Dastak&rsquo;s dedicated local SIM gateway, keeping both the owner&rsquo;s and finder&rsquo;s numbers private.
+              </p>
+            </details>
+
+            <details class="sec-item">
+              <summary class="sec-item__summary">
+                <span class="sec-item__icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <circle cx="7.5" cy="10" r="3.5"/>
+                    <path d="M11 10h6.5M15 10v2.5"/>
+                  </svg>
+                </span>
+                <span class="sec-item__label">Zero-battery passive NFC &amp; QR</span>
+                <span class="sec-item__plus" aria-hidden="true">+</span>
+              </summary>
+              <p class="sec-item__body">
+                Powered by NTAG213 passive NFC and high-contrast QR, with no charging cables, no coin batteries, and no dead trackers.
+              </p>
+            </details>
+
+            <details class="sec-item">
+              <summary class="sec-item__summary">
+                <span class="sec-item__icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M4 7V5a2 2 0 0 1 2-2h2M12 3h2a2 2 0 0 1 2 2v2M16 13v2a2 2 0 0 1-2 2h-2M8 17H6a2 2 0 0 1-2-2v-2"/>
+                    <circle cx="10" cy="10" r="2.2"/>
+                  </svg>
+                </span>
+                <span class="sec-item__label">Non-indexed hashed recovery pages</span>
+                <span class="sec-item__plus" aria-hidden="true">+</span>
+              </summary>
+              <p class="sec-item__body">
+                Every tag resolves to a private, non-guessable URL marked with <code>noindex, nofollow</code> so it never appears in search engines.
+              </p>
+            </details>
+
+            <details class="sec-item">
+              <summary class="sec-item__summary">
+                <span class="sec-item__icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <rect x="6" y="3" width="8" height="14" rx="2"/>
+                    <circle cx="10" cy="13.5" r="0.8" fill="currentColor"/>
+                  </svg>
+                </span>
+                <span class="sec-item__label">Works offline via local Pakistani SMS</span>
+                <span class="sec-item__plus" aria-hidden="true">+</span>
+              </summary>
+              <p class="sec-item__body">
+                Even if your mobile data is off in a basement or classroom, normal cellular network bars deliver your Dastak alert immediately.
+              </p>
+            </details>
+
+            <details class="sec-item">
+              <summary class="sec-item__summary">
+                <span class="sec-item__icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path d="M4.5 10a5.5 5.5 0 1 0 1.6-3.9L4.5 7.5"/>
+                    <path d="M4.5 4.5v3h3"/>
+                  </svg>
+                </span>
+                <span class="sec-item__label">No app, no account, no subscription</span>
+                <span class="sec-item__plus" aria-hidden="true">+</span>
+              </summary>
+              <p class="sec-item__body">
+                Finders never have to install an app or sign up. Scanning opens the return form directly in Safari or Chrome.
+              </p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 10: Early Access Waitlist Banner -->
+    <section id="waitlist" class="waitlist-section" aria-labelledby="waitlist-title">
+      <div class="waitlist-banner">
+        <div class="waitlist-banner__content">
+          <h2 id="waitlist-title" class="waitlist-banner__title">Make every item easy to return.</h2>
+          <p class="waitlist-banner__text">
+            Be among the first to protect your keys, bags, and wallets with Dastak. Join the waitlist for early access.
+          </p>
+          <a href="#waitlist" class="btn btn--primary">
+            <span>Join the waitlist</span>
+            <span class="btn__badge" aria-hidden="true"></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Section 11: Footer -->
+  <footer class="site-footer">
+    <div class="footer__inner">
+      <div class="footer__top">
+        <p class="footer__about">
+          Dastak is a battery-free, subscription-free QR &amp; NFC smart recovery tag built for effortless, private returns.
+        </p>
+
+        <nav class="footer__nav" aria-label="Footer">
+          <a href="#qr-showcase">How It Works</a>
+          <a href="privacy/">Privacy</a>
+        </nav>
+      </div>
+
+      <div class="footer__meta">
+        <p class="footer__copy">&copy; 2026 Dastak. All rights reserved.</p>
+      </div>
+
+      <div class="footer__wordmark">
+        <img src="logo.svg" alt="Dastak" class="brand-logo brand-logo--dark footer__logo-full">
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="script.js"></script>
+</body>
+</html>
