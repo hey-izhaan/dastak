@@ -542,8 +542,8 @@ svg {
   block-size: 2.75rem;
   border-radius: 0.5rem;
   background:
-    radial-gradient(circle at 60% 45%, rgba(160, 185, 165, 0.45), transparent 65%),
-    linear-gradient(135deg, #2b322c 0%, #141714 100%);
+    linear-gradient(135deg, rgba(2, 12, 18, 0.35), rgba(2, 12, 18, 0.55)),
+    url("../images/dastak-promo-reel-poster.webp") center 58% / cover no-repeat;
   display: grid;
   place-items: center;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
@@ -2277,6 +2277,82 @@ html:has(.waitlist-drawer[open]) {
   .waitlist-drawer.is-visible .waitlist-drawer__body > * {
     transition: none;
   }
+}
+
+.trailer-modal {
+  margin: auto;
+  padding: 0;
+  inline-size: min(24rem, calc((100dvh - 6.5rem) * 9 / 16), calc(100vw - 2 * var(--page-gutter)));
+  max-inline-size: none;
+  max-block-size: calc(100dvh - 2 * var(--page-gutter));
+  border: var(--border-subtle-dark);
+  border-radius: var(--radius-section);
+  background: #020c12;
+  color: var(--text-inverse);
+  box-shadow: 0 1.5rem 4.5rem rgb(0 0 0 / 0.5);
+  overflow: clip;
+}
+
+.trailer-modal[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.trailer-modal:modal {
+  overscroll-behavior: contain;
+}
+
+.trailer-modal::backdrop {
+  background: rgb(2 12 18 / 0.72);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.trailer-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+  background: #020c12;
+  border-block-end: var(--border-subtle-dark);
+}
+
+.trailer-modal__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.trailer-modal__title {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.trailer-modal__close {
+  --btn-min-size: 2.5rem;
+}
+
+.trailer-modal__stage {
+  display: grid;
+  place-items: center;
+  background: #000000;
+  min-block-size: 0;
+}
+
+.trailer-modal__video {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  max-block-size: calc(100dvh - 2 * var(--page-gutter) - 4.25rem);
+  aspect-ratio: 9 / 16;
+  object-fit: contain;
+  background: #000000;
 }
 
 /* =========================================================

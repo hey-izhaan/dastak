@@ -392,7 +392,66 @@ async function setupManifestoScrub() {
   }
 }
 
+function setupTrailer() {
+  const dialog = document.querySelector("#trailer");
+  if (!dialog) return;
+
+  const video = dialog.querySelector(".trailer-modal__video");
+  const launchers = document.querySelectorAll("[data-trailer-open]");
+
+  function open() {
+    if (dialog.open) return;
+    dialog.showModal();
+    video?.play().catch(() => {});
+  }
+
+  launchers.forEach((launcher) => {
+    launcher.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      open();
+    });
+  });
+
+  dialog.querySelector("[data-trailer-close]")?.addEventListener("click", () => {
+    dialog.close();
+  });
+
+  dialog.addEventListener("close", () => {
+    video?.pause();
+    if (location.hash === "#trailer") {
+      history.replaceState(history.state, "", location.pathname + location.search);
+    }
+  });
+
+  if (!("closedBy" in HTMLDialogElement.prototype)) {
+    const outside = (event) => {
+      const bounds = dialog.getBoundingClientRect();
+      return (
+        event.clientX < bounds.left ||
+        event.clientX > bounds.right ||
+        event.clientY < bounds.top ||
+        event.clientY > bounds.bottom
+      );
+    };
+    let pressedOutside = false;
+    dialog.addEventListener("pointerdown", (event) => {
+      pressedOutside = outside(event);
+    });
+    dialog.addEventListener("pointerup", (event) => {
+      if (pressedOutside && outside(event)) dialog.close();
+    });
+  }
+
+  const followHash = () => {
+    if (location.hash === "#trailer") open();
+  };
+  window.addEventListener("hashchange", followHash);
+  followHash();
+}
+
 setupQRShowcase();
 setupLanyard();
 setupWaitlist();
+setupTrailer();
 setupManifestoScrub();

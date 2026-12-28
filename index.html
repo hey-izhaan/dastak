@@ -134,7 +134,7 @@
           Most people want to do the right thing. Give them the way.
         </p>
 
-        <a href="#trailer" class="btn btn--secondary manifesto__cta">
+        <a href="#trailer" class="btn btn--secondary manifesto__cta" data-trailer-open aria-haspopup="dialog">
           <span class="manifesto__thumb" aria-hidden="true">
             <span class="manifesto__play">
               <svg viewBox="0 0 12 12" width="10" height="10" fill="currentColor">
@@ -532,6 +532,27 @@
         <p class="waitlist-form__status" role="status"></p>
       </form>
       <img class="waitlist-drawer__product" src="assets/images/dastak-waitlist-keys.webp" alt="A Dastak recovery tag attached to house keys" width="1200" height="600" loading="lazy">
+    </div>
+  </dialog>
+  <dialog id="trailer" class="trailer-modal" closedby="any" aria-labelledby="trailer-title" data-lenis-prevent>
+    <div class="trailer-modal__header">
+      <div class="trailer-modal__brand">
+        <img src="assets/brand/logo.svg" alt="" class="brand-logo">
+        <h1 id="trailer-title" class="trailer-modal__title">Commercial</h1>
+      </div>
+      <button type="button" class="btn btn--nav trailer-modal__close" data-trailer-close autofocus>Close</button>
+    </div>
+    <div class="trailer-modal__stage">
+      <video
+        class="trailer-modal__video"
+        src="assets/images/dastak-promo-reel.mp4"
+        poster="assets/images/dastak-promo-reel-poster.webp"
+        controls
+        playsinline
+        preload="metadata"
+        width="720"
+        height="1280"
+      ></video>
     </div>
   </dialog>
   <script type="module" src="assets/js/script.js"></script>
